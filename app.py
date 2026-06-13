@@ -7,16 +7,18 @@ import mysql.connector
 from mysql.connector import Error
 from functools import wraps
 from datetime import date
+import os
 
 app = Flask(__name__)
 app.secret_key = "expense_analyser_secret_key_2026"
 
 # ── MySQL connection helper ───────────────────────────────────
 DB_CONFIG = {
-    "host": "localhost",
-    "user": "root",
-    "password": "200631@",
-    "database": "expense_analyser",
+    "host": os.environ.get("DB_HOST", "localhost"),
+    "user": os.environ.get("DB_USER", "root"),
+    "password": os.environ.get("DB_PASSWORD", "200631@"),
+    "database": os.environ.get("DB_NAME", "expense_analyser"),
+    "port": int(os.environ.get("DB_PORT", 3306))
 }
 
 
