@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Expense Analyser{% endblock %}
+{% block content %}
+
+<h1 style="font-size:22px; margin-bottom:16px;">Dashboard — {{ month }}</h1>
+
+<!-- Summary boxes -->
+<div class="summary-row">
+    <div class="summary-box">
+        <div class="label">Total Income</div>
+        <div class="value income">₹{{ "%.2f"|format(total_income) }}</div>
+    </div>
+    <div class="summary-box">
+        <div class="label">Total Expenses</div>
+        <div class="value expense">₹{{ "%.2f"|format(total_expenses) }}</div>
+    </div>
+    <div class="summary-box">
+        <div class="label">Balance</div>
+        <div class="value balance">₹{{ "%.2f"|format(balance) }}</div>
+    </div>
+</div>
+
+<!-- Budget utilisation -->
+<div class="card">
+    <h2>Budget Utilisation</h2>
+    {% if budget_report %}
+    <table>
+        <tr><th>Category</th><th>Spent</th><th>Budget</th><th>Remaining</th><th>Progress</th></tr>
+        {% for r in budget_report %}
+        {% set pct = (r.total_spent / r.budget_limit * 100) if r.budget_limit > 0 else 0 %}
+        <tr>
+            <td>{{ r.category_name }}</td>
+            <td>₹{{ "%.2f"|format(r.total_spent) }}</td>
+            <td>₹{{ "%.2f"|format(r.budget_limit) }}</td>
+            <td>₹{{ "%.2f"|format(r.remaining) }}</td>
+            <td style="width:140px">
+                {% if r.budget_limit > 0 %}
+                <div class="bar-bg">
+                    <div class="bar-fill {{ 'over' if pct > 100 }}" style="width:{{ [pct, 100]|min }}%"></div>
+                </div>
+                {% else %}
+                <span class="text-muted">No budget</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="text-muted">No data for this month.</p>
+    {% endif %}
+</div>
+
+<!-- Recent expenses -->
+<div class="card">
+    <h2>Recent Expenses</h2>
+    {% if recent %}
+    <table>
+        <tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th></tr>
+        {% for e in recent %}
+        <tr>
+            <td>{{ e.expense_date }}</td>
+            <td>{{ e.category_name }}</td>
+            <td>{{ e.description or '—' }}</td>
+            <td>₹{{ "%.2f"|format(e.amount) }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="text-muted">No expenses recorded yet.</p>
+    {% endif %}
+</div>
+
+{% endblock %}
